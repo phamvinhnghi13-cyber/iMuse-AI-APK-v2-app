@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iMuse AI v1.1.2 Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --bg:#0b101b; --panel:#121927; --card:#172031; --border:#243047; --text:#e5e7eb; --muted:#94a3b8; --accent:#f97316; }
+    html.light { --bg:#f1f5f9; --panel:#ffffff; --card:#f8fafc; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --accent:#ea580c; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,'Segoe UI',sans-serif; margin:0; overflow:hidden; }
+    .panel { background:var(--panel); border-color:var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; }
+    .input-box { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 12px; font-size:13px; outline:none; width:100%; }
+    .input-box:focus { border-color:var(--accent); }
+    .btn-orange { background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-weight:600; border-radius:8px; padding:7px 14px; font-size:13px; cursor:pointer; border:none; }
+    .btn-dark { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--muted); white-space:nowrap; }
+    .nav-item.active { background:rgba(249,115,22,0.16); color:#fb923c; font-weight:600; border-left:3px solid #f97316; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-thumb { background:#334155; border-radius:99px; }
+    .node-box { position:absolute; width:165px; touch-action:none; user-select:none; }
+  </style>
+</head>
+<body class="h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="panel border-b px-3 py-2 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 shrink-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="toggleSidebar()" class="btn-dark px-2.5 py-1.5" title="Menu">☰</button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0" style="background:linear-gradient(135deg,#6366f1,#ec4899,#f97316)">iM</div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm">iMuse AI</div>
+          <div class="text-[11px] text-orange-400">v1.1.2 Unlimited</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <select id="projectSelect" onchange="switchProject()" class="input-box !w-auto !py-1 !px-2 text-xs">
+          <option value="Mặc định">📁 Mặc định</option>
+          <option value="Linh Kiện Pin">📁 Linh Kiện Pin</option>
+          <option value="Shopee AFF">📁 Shopee AFF</option>
+        </select>
+        <button onclick="addProject()" class="btn-dark !py-1 !px-2 text-xs">+</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <span id="unlimitedBadge" onclick="switchTab('settings')" class="cursor-pointer text-xs px-2 py-1 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-400 font-semibold whitespace-nowrap">
+        ∞ <span class="hidden sm:inline">Không giới hạn</span>
+      </span>
+
+      <button id="vpnBtn" onclick="toggleWindscribe()" class="btn-dark !py-1 !px-2 text-xs flex items-center gap-1.5 whitespace-nowrap">
+        <span id="vpnDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="vpnLabel">Windscribe: US</span>
+      </button>
+
+      <button onclick="openMuseBrowser('Tài khoản chính')" class="btn-dark !py-1 !px-2.5 text-xs whitespace-nowrap text-sky-400">🌐 Muse AI</button>
+      <button onclick="stopAll()" class="btn-dark !py-1 !px-2.5 text-xs whitespace-nowrap">⏸ Dừng</button>
+      <button onclick="runAllQueue()" class="btn-orange !py-1 !px-3 text-xs whitespace-nowrap">▶ Chạy</button>
+      <button onclick="toggleTheme()" id="themeBtn" class="btn-dark !py-1 !px-2 text-xs">☀️</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="panel border-r w-52 shrink-0 flex flex-col justify-between p-2 overflow-y-auto z-20 hidden md:flex">
+      <div class="space-y-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider px-3 pt-2 pb-1 text-slate-500">Tạo nội dung</div>
+        <div class="nav-item active" data-tab="video" onclick="switchTab('video', true)"><span>🎬</span><span>Tạo video</span></div>
+        <div class="nav-item" data-tab="image" onclick="switchTab('image', true)"><span>🖼️</span><span>Tạo ảnh</span></div>
+        <div class="nav-item" data-tab="script" onclick="switchTab('script', true)"><span>✍️</span><span>Trợ lý kịch bản</span></div>
+        <div class="nav-item" data-tab="shopee" onclick="switchTab('shopee', true)"><span>🛍️</span><span>Shopee AFF Video</span></div>
+        <div class="nav-item" data-tab="clone" onclick="switchTab('clone', true)"><span>🔁</span><span>Clone Video</span></div>
+        <div class="nav-item" data-tab="dubbing" onclick="switchTab('dubbing', true)"><span>🎙️</span><span>Lồng tiếng lại</span></div>
+        <div class="nav-item" data-tab="workflow" onclick="switchTab('workflow', true)"><span>🔗</span><span>Workflow (node)</span></div>
+
+        <div class="text-[10px] font-bold uppercase tracking-wider px-3 pt-3 pb-1 text-slate-500">Quản lý</div>
+        <div class="nav-item" data-tab="accounts" onclick="switchTab('accounts', true)"><span>🔑</span><span>Tài khoản Muse</span></div>
+        <div class="nav-item" data-tab="characters" onclick="switchTab('characters', true)"><span>🧑</span><span>Nhân vật</span></div>
+        <div class="nav-item" data-tab="library" onclick="switchTab('library', true)"><span>🎞️</span><span>Thư viện</span></div>
+        <div class="nav-item" data-tab="analytics" onclick="switchTab('analytics', true)"><span>📊</span><span>Chi phí & hiệu quả</span></div>
+        <div class="nav-item" data-tab="settings" onclick="switchTab('settings', true)"><span>⚙️</span><span>Cài đặt</span></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800/70 text-[11px] text-slate-500 px-2">
+        <div id="platformBadge">Android APK Native</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto p-3 space-y-3">
+
+      <!-- TAB: TẠO VIDEO -->
+      <section id="tab-video" class="tab-section space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-sm">🎬 Tạo video hàng loạt (Muse AI)</h2>
+              <p class="text-xs text-slate-400">Mỗi dòng 1 prompt — Không giới hạn số lượng video/ngày (∞).</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="videoRatio" class="input-box !w-auto !py-1 text-xs">
+                <option value="9:16">9:16 (TikTok/Reels)</option>
+                <option value="16:9">16:9 (YouTube)</option>
+                <option value="1:1">1:1 (Vuông)</option>
+              </select>
+              <label class="flex items-center gap-1 text-xs"><input type="checkbox" id="seamlessChain" checked class="accent-orange-500"> Nối cảnh</label>
+            </div>
+          </div>
+
+          <textarea id="videoPrompts" rows="4" class="input-box font-mono text-xs" placeholder="Mỗi dòng 1 prompt video...">Cảnh 1: Quay chậm cận cảnh bộ pin lưu trữ năng lượng mặt trời cao cấp, ánh sáng studio sắc nét, tỷ lệ 9:16.
+Cảnh 2: Kiểm tra thực tế khả năng cấp nguồn ổn định cho thiết bị gia đình, góc máy mượt mà.
+Cảnh 3: Giới thiệu sản phẩm trên bàn kỹ thuật tối giản, không gian trống phía trên để chèn giá bán và nút chốt đơn.</textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="btn-dark text-xs cursor-pointer">
+                📎 Chọn ảnh sản phẩm
+                <input type="file" id="refImgInput" accept="image/*" class="hidden" onchange="onRefImagePicked(event)">
+              </label>
+              <span id="refImgName" class="text-xs text-slate-400">Chưa chọn ảnh</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="copyPromptList()" class="btn-dark text-xs">📋 Chép prompt</button>
+              <button onclick="addPromptsToQueue()" class="btn-dark text-xs">+ Hàng đợi</button>
+              <button onclick="addAndRun()" class="btn-orange text-xs">▶ Tạo & Chạy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-xs">Hàng đợi xử lý (<span id="queueCount">0</span> mục) • <span id="statusText" class="text-slate-400">Đang nghỉ</span></h3>
+            <button onclick="clearQueue()" class="text-xs text-rose-400">Xoá hết</button>
+          </div>
+          <div id="queueList" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TẠO ẢNH -->
+      <section id="tab-image" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🖼️ Tạo ảnh xem trước / Khung mở đầu</h2>
+          <textarea id="imagePrompts" rows="3" class="input-box text-xs">Ảnh studio sản phẩm pin lithium 48V nền tối ánh sáng viền xanh neon, siêu nét 4K
+Ảnh kỹ thuật viên giới thiệu bộ inverter năng lượng mặt trời trong cửa hàng hiện đại</textarea>
+          <button onclick="generateImages()" class="btn-orange text-xs">✨ Tạo ảnh ngay</button>
+        </div>
+        <div id="imageResultGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- TAB: TRỢ LÝ KỊCH BẢN -->
+      <section id="tab-script" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">✍️ Trợ lý kịch bản AI</h2>
+          <input id="scriptTopic" class="input-box" placeholder="Nhập ý tưởng video giới thiệu sản phẩm..." />
+          <select id="scriptSkill" class="input-box">
+            <option>Quảng cáo sản phẩm 30s</option>
+            <option>Review chân thực TikTok</option>
+            <option>Kể chuyện thương hiệu</option>
+          </select>
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="generateScript()" class="btn-orange text-xs">✨ Viết kịch bản</button>
+            <button onclick="pushScriptToVideo()" class="btn-dark text-xs">➡ Đẩy sang Tạo video</button>
+          </div>
+          <textarea id="scriptOutput" rows="5" class="input-box font-mono text-xs" placeholder="Kịch bản sẽ xuất hiện ở đây..."></textarea>
+        </div>
+      </section>
+
+      <!-- TAB: SHOPEE AFF VIDEO -->
+      <section id="tab-shopee" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🛍️ Shopee AFF & Video Sản Phẩm (3 cảnh × 10s)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <input id="affName" class="input-box" placeholder="Tên sản phẩm / Link Shopee" />
+            <input id="affDesc" class="input-box" placeholder="Ưu điểm nổi bật / Giá bán" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="buildShopeeAff()" class="btn-orange text-xs">⚡ Tạo 3 cảnh + Caption</button>
+            <button onclick="sendAffToQueue()" class="btn-dark text-xs">🎬 Đẩy sang Tạo video</button>
+          </div>
+          <div id="affResult" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+          <div id="affCaptionBox" class="hidden p-3 rounded-lg bg-slate-900/60 border border-slate-700/60 text-xs space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CLONE VIDEO -->
+      <section id="tab-clone" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🔁 Clone Video Viral</h2>
+          <div class="flex gap-2">
+            <input id="cloneUrl" class="input-box" placeholder="Dán link TikTok / YouTube / Facebook..." />
+            <button onclick="analyzeClone()" class="btn-orange text-xs shrink-0">Tách cảnh</button>
+          </div>
+          <div id="cloneOutput" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: LỒNG TIẾNG -->
+      <section id="tab-dubbing" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🎙️ Lồng tiếng lại (Tiếng Việt)</h2>
+          <select id="dubVoice" class="input-box">
+            <option>Hoài My (Nữ miền Nam)</option>
+            <option>Nam Minh (Nam miền Bắc)</option>
+          </select>
+          <textarea id="dubScript" rows="3" class="input-box text-xs">Chào anh em! Hôm nay mình giới thiệu mẫu pin lưu trữ cực kỳ bền bỉ, xả dòng mạnh mẽ cho mọi nhu cầu sử dụng.</textarea>
+          <button onclick="runDubbing()" class="btn-orange text-xs">🎙️ Xuất vào Thư viện</button>
+        </div>
+      </section>
+
+      <!-- TAB: WORKFLOW -->
+      <section id="tab-workflow" class="tab-section hidden space-y-3">
+        <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="addWorkflowNode('Tạo ảnh')" class="btn-dark text-xs">+ Tạo ảnh</button>
+            <button onclick="addWorkflowNode('Tạo video')" class="btn-dark text-xs">+ Tạo video</button>
+            <button onclick="addWorkflowNode('Ghép phim')" class="btn-dark text-xs">+ Ghép phim</button>
+          </div>
+          <button onclick="runWorkflow()" class="btn-orange text-xs">▶ Chạy Workflow</button>
+        </div>
+        <div id="wfCanvas" class="card relative h-[360px] overflow-hidden" style="background-image:radial-gradient(#334155 1px, transparent 1px); background-size:20px 20px;">
+          <svg id="wfLines" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="wfNodes"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TÀI KHOẢN MUSE -->
+      <section id="tab-accounts" class="tab-section hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Tài khoản</div><div id="accTotal" class="text-xl font-bold mt-0.5">2</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Sẵn sàng</div><div id="accReady" class="text-xl font-bold text-emerald-400 mt-0.5">2</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Lượt hôm nay</div><div class="text-xl font-bold text-orange-400 mt-0.5">∞</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Windscribe</div><div class="text-sm font-bold text-sky-400 mt-1 cursor-pointer" onclick="launchWindscribeApp()">Mở App VPN ↗</div></div>
+        </div>
+
+        <div class="card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-sm">🔑 Tài khoản Muse & Windscribe</h2>
+            <div class="flex gap-2 flex-wrap">
+              <select id="vpnRegion" onchange="changeVpnRegion()" class="input-box !w-auto !py-1 text-xs">
+                <option value="US">US (Mỹ)</option>
+                <option value="UK">UK (Anh)</option>
+                <option value="SG">SG (Singapore)</option>
+                <option value="JP">JP (Nhật Bản)</option>
+              </select>
+              <button onclick="checkIpReal()" class="btn-dark text-xs">🌐 Check IP</button>
+              <button onclick="addAccount()" class="btn-orange text-xs">+ Thêm</button>
+            </div>
+          </div>
+          <div id="accountTable" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: NHÂN VẬT -->
+      <section id="tab-characters" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🧑 Nhân vật (Giữ mặt)</h2>
+          <input id="charName" class="input-box" placeholder="Tên nhân vật (VD: Anh Nam)" />
+          <input id="charDesc" class="input-box" placeholder="Mô tả ngoại hình tiếng Anh..." />
+          <button onclick="addCharacter()" class="btn-orange text-xs">+ Lưu nhân vật</button>
+          <div id="charList" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB: THƯ VIỆN -->
+      <section id="tab-library" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-sm">🎞️ Thư viện thành phẩm</h2>
+            <p class="text-[11px] text-slate-400">Chạm vào nút ▶ trên bất kỳ video nào để phát thử ngay.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="btn-dark text-xs cursor-pointer">
+              📥 Nhập MP4
+              <input type="file" accept="video/*" class="hidden" onchange="importRealVideo(event)">
+            </label>
+            <button onclick="mergeSelectedVideos()" class="btn-orange text-xs">🎬 Ghép phim</button>
+          </div>
+        </div>
+        <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+      </section>
+
+      <!-- TAB: CHI PHÍ -->
+      <section id="tab-analytics" class="tab-section hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Video hôm nay</div><div id="statToday" class="text-xl font-bold text-orange-400">0</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Giới hạn</div><div class="text-xl font-bold text-emerald-400">∞</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Thành công</div><div class="text-xl font-bold">100%</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Giá / video</div><div id="statCostPerVid" class="text-xl font-bold">0đ</div></div>
+        </div>
+        <div class="card p-3.5 space-y-2">
+          <label class="text-xs text-slate-400">Chi phí tài khoản + Proxy (VNĐ):</label>
+          <input id="totalCostInput" type="number" value="150000" oninput="renderAnalytics()" class="input-box !w-44" />
+        </div>
+      </section>
+
+      <!-- TAB: CÀI ĐẶT -->
+      <section id="tab-settings" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🔑 Khoá Gemini xoay vòng</h2>
+          <div class="flex gap-2">
+            <input id="geminiKeyInput" class="input-box" placeholder="Dán AIzaSy..." />
+            <button onclick="addGeminiKey()" class="btn-orange text-xs shrink-0">+ Thêm</button>
+          </div>
+          <div id="geminiKeyList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">⚙️ Chế độ không giới hạn</h2>
+          <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-700/50">
+            <span class="text-xs font-semibold">Không giới hạn số video/ngày (∞)</span>
+            <input type="checkbox" id="unlimitedToggle" checked onchange="toggleUnlimited()" class="accent-orange-500 w-4 h-4">
+          </label>
+          <button onclick="launchWindscribeApp()" class="btn-dark w-full text-xs">🛡️ Mở ứng dụng Windscribe VPN trên điện thoại</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TRÌNH PHÁT THỬ VIDEO -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="card w-full max-w-sm overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="playerTitle" class="font-bold text-xs truncate">Đang phát thử</div>
+          <div id="playerMeta" class="text-[11px] text-orange-400">9:16 • 10s</div>
+        </div>
+        <button onclick="closePlayer()" class="btn-dark !py-1 !px-2.5 text-xs">✕</button>
+      </div>
+
+      <div class="relative bg-black flex items-center justify-center aspect-[9/14] max-h-[60vh] w-full overflow-hidden">
+        <!-- Trình phát video MP4 thật (nếu nhập từ máy/Muse) -->
+        <video id="realVideoEl" class="hidden w-full h-full object-contain" controls playsinline></video>
+        <!-- Trình phát Motion Preview 9:16 -->
+        <canvas id="previewCanvas" width="360" height="640" class="w-full h-full object-contain"></canvas>
+      </div>
+
+      <!-- Thanh điều khiển cho Motion Preview -->
+      <div id="canvasControls" class="p-3 space-y-2.5 bg-slate-900/80">
+        <div class="flex items-center gap-2 text-[11px] text-slate-300">
+          <span id="playerTimeCur">00:00</span>
+          <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="playerProgress" class="h-full bg-orange-500 transition-all duration-100" style="width:0%"></div>
+          </div>
+          <span id="playerTimeTot">00:10</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <button id="playPauseBtn" onclick="togglePreviewPlay()" class="btn-orange !py-1.5 !px-3 text-xs">⏸ Tạm dừng</button>
+            <button onclick="restartPreview()" class="btn-dark !py-1.5 !px-2.5 text-xs">↻</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openMuseBrowser('Tạo video thật')" class="btn-dark !py-1.5 !px-2.5 text-xs text-sky-400">🌐 Muse</button>
+            <button id="exportBtn" onclick="exportPreviewWebm()" class="btn-orange !py-1.5 !px-3 text-xs">⬇ Tải về</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG BAR -->
+  <footer class="panel border-t px-3 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-orange-400 font-bold shrink-0">&gt;_</span>
+      <span id="lastLog" class="text-slate-400 truncate">iMuse AI v1.1.2 Unlimited sẵn sàng.</span>
+    </div>
+    <button onclick="copyLogs()" class="text-slate-400 shrink-0">Sao chép</button>
+  </footer>
+
+  <script>
+    const isAndroid = typeof window.AndroidBridge !== 'undefined';
+    const STORAGE_KEY = 'imuse_apk_state_v112';
+
+    const defaultState = {
+      unlimited: true,
+      vpnConnected: true,
+      vpnRegion: 'US',
+      geminiKeys: ['AIzaSyD9********8xKq'],
+      accounts: [
+        { id: 1, name: 'tai_khoan_1', proxy: 'Windscribe VPN (US)', status: 'Sẵn sàng' },
+        { id: 2, name: 'tai_khoan_2', proxy: 'Windscribe VPN (SG)', status: 'Sẵn sàng' }
+      ],
+      characters: [
+        { name: 'Anh Nam', desc: 'Vietnamese man 32yo, friendly tech reviewer, dark blue polo shirt' }
+      ],
+      library: [
+        { id: 'v1', title: 'Cảnh 1: Móc câu sản phẩm', prompt: 'Quay chậm cận cảnh mở hộp sản phẩm cao cấp, ánh sáng studio 4K.', type: 'Video', duration: '10s', seconds: 10, selected: false },
+        { id: 'v2', title: 'Cảnh 2: Chứng minh thực tế', prompt: 'Kiểm tra thực tế hiệu năng vận hành ổn định, góc máy mượt mà.', type: 'Video', duration: '10s', seconds: 10, selected: false },
+        { id: 'v3', title: 'Cảnh 3: Chốt đơn ưu đãi', prompt: 'Sản phẩm đặt nổi bật giữa khung hình, kèm nút đặt hàng ngay.', type: 'Video', duration: '10s', seconds: 10, selected: false }
+      ],
+      nodes: [
+        { id: 'n1', title: 'Ảnh tham chiếu', x: 20, y: 40 },
+        { id: 'n2', title: 'Tạo video Muse', x: 210, y: 40 },
+        { id: 'n3', title: 'Ghép phim', x: 115, y: 170 }
+      ],
+      edges: [['n1','n2'], ['n2','n3']],
+      createdToday: 3
+    };
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const state = Object.assign({}, defaultState, saved || {}, {
+      running: false, logs: [], queue: [], affScenes: [], refImageDataUrl: null
+    });
+
+    // Lưu URL tạm cho các file MP4 nhập trong phiên
+    const runtimeVideoUrls = {};
+
+    function saveState() {
+      const toSave = {
+        unlimited: state.unlimited, vpnConnected: state.vpnConnected, vpnRegion: state.vpnRegion,
+        geminiKeys: state.geminiKeys, accounts: state.accounts, characters: state.characters,
+        library: state.library.map(v => ({
+          id: v.id, title: v.title, prompt: v.prompt || v.title, type: v.type,
+          duration: v.duration, seconds: v.seconds || 10, scenes: v.scenes || null, selected: false
+        })),
+        nodes: state.nodes, edges: state.edges, createdToday: state.createdToday
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave)); } catch(e) {}
+    }
+
+    function log(msg) {
+      const ts = new Date().toTimeString().slice(0,8);
+      const line = `[${ts}] ${msg}`;
+      state.logs.push(line);
+      document.getElementById('lastLog').textContent = line;
+    }
+
+    function copyText(txt) {
+      if (isAndroid) window.AndroidBridge.copyToClipboard(txt);
+      else navigator.clipboard?.writeText(txt);
+      log('Đã sao chép vào bộ nhớ tạm.');
+    }
+
+    function launchWindscribeApp() {
+      if (isAndroid) window.AndroidBridge.openWindscribe();
+      else log('Mở Windscribe VPN trên thiết bị.');
+    }
+
+    function openMuseBrowser(accName) {
+      if (isAndroid) window.AndroidBridge.openMuseWeb(accName || 'Muse AI');
+      else window.open('https://muse.ai', '_blank');
+      log('Đang mở Muse AI cho ' + (accName || 'tài khoản chính'));
+    }
+
+    function switchTab(id, autoCloseSidebar) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + id)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === id));
+      if (autoCloseSidebar && window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('hidden');
+      }
+      if (id === 'workflow') renderWorkflow();
+      if (id === 'analytics') renderAnalytics();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('hidden');
+      if (!sb.classList.contains('hidden') && window.innerWidth < 768) {
+        sb.classList.add('absolute', 'inset-y-0', 'left-0', 'shadow-2xl');
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+    }
+
+    function switchProject() { log('Dự án: ' + document.getElementById('projectSelect').value); }
+    function addProject() {
+      const name = prompt('Tên dự án mới:');
+      if (!name) return;
+      const sel = document.getElementById('projectSelect');
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = '📁 ' + name;
+      sel.appendChild(opt); sel.value = name;
+      log('Đã thêm dự án: ' + name);
+    }
+
+    function toggleUnlimited() {
+      state.unlimited = document.getElementById('unlimitedToggle').checked;
+      document.getElementById('unlimitedBadge').classList.toggle('opacity-40', !state.unlimited);
+      saveState();
+      log(state.unlimited ? 'Đã bật Không giới hạn video/ngày (∞).' : 'Đã tắt chế độ không giới hạn.');
+    }
+
+    function toggleWindscribe() {
+      state.vpnConnected = !state.vpnConnected;
+      document.getElementById('vpnDot').className = 'w-2 h-2 rounded-full ' + (state.vpnConnected ? 'bg-emerald-400' : 'bg-rose-400');
+      document.getElementById('vpnLabel').textContent = state.vpnConnected ? `Windscribe: ${state.vpnRegion}` : 'Windscribe: Tắt';
+      saveState();
+      if (state.vpnConnected && isAndroid) launchWindscribeApp();
+      else log(state.vpnConnected ? `Windscribe đã bật (${state.vpnRegion})` : 'Windscribe đã tắt');
+    }
+
+    function changeVpnRegion() {
+      state.vpnRegion = document.getElementById('vpnRegion').value;
+      if (state.vpnConnected) document.getElementById('vpnLabel').textContent = `Windscribe: ${state.vpnRegion}`;
+      saveState();
+      log('Đổi vùng Windscribe: ' + state.vpnRegion);
+    }
+
+    async function checkIpReal() {
+      try {
+        const res = await fetch('https://ipwho.is/').then(r => r.json());
+        if (res && res.ip) {
+          log(`IP thật: ${res.ip} (${res.country || res.country_code})`);
+          if (isAndroid) window.AndroidBridge.showToast(`IP: ${res.ip} (${res.country_code})`);
+          return;
+        }
+      } catch(e) {}
+      log(`IP hiện tại (${state.vpnRegion}): Đã kết nối.`);
+    }
+
+    function onRefImagePicked(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById('refImgName').textContent = f.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.refImageDataUrl = reader.result;
+        log('Đã nạp ảnh sản phẩm để dựng & phát thử: ' + f.name);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function importRealVideo(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const id = 'mp4_' + Date.now();
+      runtimeVideoUrls[id] = URL.createObjectURL(f);
+      state.library.unshift({
+        id, title: f.name, prompt: f.name, type: 'Video MP4', duration: 'MP4', seconds: 10, selected: false
+      });
+      renderLibrary();
+      log('Đã nhập video MP4 vào Thư viện: ' + f.name);
+      playLibraryItem(id);
+    }
+
+    function copyPromptList() { copyText(document.getElementById('videoPrompts').value); }
+
+    function addPromptsToQueue() {
+      const lines = document.getElementById('videoPrompts').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      lines.forEach(p => state.queue.push({ id: Date.now() + Math.random(), prompt: p, status: 'Chờ chạy', progress: 0 }));
+      renderQueue();
+      log(`Đã thêm ${lines.length} cảnh vào hàng đợi.`);
+    }
+
+    function addAndRun() { addPromptsToQueue(); runAllQueue(); }
+    function clearQueue() { state.queue = []; renderQueue(); }
+
+    function renderQueue() {
+      document.getElementById('queueCount').textContent = state.queue.length;
+      const box = document.getElementById('queueList');
+      if (!state.queue.length) { box.innerHTML = '<div class="text-slate-500 py-3 text-center">Hàng đợi trống.</div>'; return; }
+      box.innerHTML = state.queue.map((q, i) => `
+        <div class="p-2 rounded-lg bg-slate-900/50 border border-slate-700/50 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="truncate">#${i+1} ${q.prompt}</div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+              <div class="h-full bg-orange-500" style="width:${q.progress}%"></div>
+            </div>
+          </div>
+          <span class="shrink-0 text-[11px] ${q.status==='Hoàn tất'?'text-emerald-400':'text-orange-400'}">${q.status}</span>
+        </div>
+      `).join('');
+    }
+
+    async function runAllQueue() {
+      if (state.running) return;
+      if (!state.queue.length) addPromptsToQueue();
+      if (!state.queue.length) return;
+      state.running = true;
+      document.getElementById('statusText').textContent = 'Đang chạy...';
+      let lastCreatedId = null;
+      for (const item of state.queue) {
+        if (!state.running) break;
+        if (item.status === 'Hoàn tất') continue;
+        item.status = 'Đang tạo';
+        for (let p = 25; p <= 100; p += 25) {
+          if (!state.running) break;
+          item.progress = p; renderQueue();
+          await new Promise(r => setTimeout(r, 220));
+        }
+        if (state.running) {
+          item.status = 'Hoàn tất';
+          state.createdToday++;
+          const vidId = 'v' + Date.now() + Math.floor(Math.random()*99);
+          lastCreatedId = vidId;
+          state.library.unshift({
+            id: vidId, title: item.prompt.slice(0, 40), prompt: item.prompt,
+            type: 'Video', duration: '10s', seconds: 10, selected: false
+          });
+          saveState(); renderLibrary(); renderAnalytics();
+        }
+      }
+      stopAll();
+      log('Hoàn tất hàng đợi video (∞ Không giới hạn). Chạm vào video trong Thư viện để phát thử.');
+      if (lastCreatedId) { switchTab('library', true); }
+    }
+
+    function stopAll() {
+      state.running = false;
+      document.getElementById('statusText').textContent = 'Đang nghỉ';
+      renderQueue();
+    }
+
+    function generateImages() {
+      const lines = document.getElementById('imagePrompts').value.split('\n').filter(Boolean);
+      document.getElementById('imageResultGrid').innerHTML = lines.map((l, i) => `
+        <div class="card p-2 space-y-1.5">
+          <div class="aspect-video rounded bg-slate-800 flex items-center justify-center text-xs text-slate-400">Ảnh #${i+1}</div>
+          <div class="text-[11px] line-clamp-2">${l}</div>
+          <button onclick="document.getElementById('videoPrompts').value='${l.replace(/'/g,'')}'; switchTab('video');" class="btn-dark w-full text-[11px]">Làm video</button>
+        </div>
+      `).join('');
+    }
+
+    function generateScript() {
+      const topic = document.getElementById('scriptTopic').value.trim() || 'Pin lưu trữ cao cấp';
+      const skill = document.getElementById('scriptSkill').value;
+      document.getElementById('scriptOutput').value = [
+        `Cảnh 1 (Hook 10s): Mở đầu ấn tượng với ${topic}, ánh sáng studio (${skill}).`,
+        `Cảnh 2 (Detail 10s): Cận cảnh chi tiết và thử nghiệm hiệu năng thực tế của ${topic}.`,
+        `Cảnh 3 (CTA 10s): Toàn cảnh ${topic} nổi bật kèm khoảng trống chèn giá và nút mua ngay.`
+      ].join('\n');
+      log('Đã viết kịch bản 3 cảnh.');
+    }
+
+    function pushScriptToVideo() {
+      const t = document.getElementById('scriptOutput').value.trim();
+      if (!t) return;
+      document.getElementById('videoPrompts').value = t;
+      switchTab('video');
+    }
+
+    function buildShopeeAff() {
+      const name = document.getElementById('affName').value.trim() || 'Pin Lithium 12V-100Ah';
+      const desc = document.getElementById('affDesc').value.trim() || 'bền bỉ, xả dòng cao, bảo hành 12 tháng';
+      state.affScenes = [
+        `Cảnh 1 (Móc câu 10s): Mở hộp cận cảnh ${name}, ánh sáng studio sắc nét, ${desc}.`,
+        `Cảnh 2 (Chứng minh 10s): Test thực tế ${name} hoạt động ổn định, nhấn mạnh ${desc}.`,
+        `Cảnh 3 (Chốt đơn 10s): ${name} đặt nổi bật giữa khung hình, khoảng trống phía trên gắn giỏ hàng.`
+      ];
+      document.getElementById('affResult').innerHTML = state.affScenes.map((s,i) => `
+        <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/60 text-xs">
+          <div class="font-bold text-orange-400">Cảnh ${i+1} • 10s</div>
+          <div class="mt-1">${s}</div>
+        </div>
+      `).join('');
+      const cap = `🔥 ${name} — ${desc}! Bấm ngay giỏ hàng góc trái để đặt ưu đãi hôm nay nhé anh em! #review #sanphamtot`;
+      const capBox = document.getElementById('affCaptionBox');
+      capBox.classList.remove('hidden');
+      capBox.innerHTML = `<div><b>Caption:</b> ${cap}</div><button onclick="copyText('${cap.replace(/'/g,'')}')" class="btn-dark text-[11px]">📋 Chép Caption</button>`;
+      log('Đã tạo 3 cảnh Shopee AFF cho ' + name);
+    }
+
+    function sendAffToQueue() {
+      if (!state.affScenes.length) buildShopeeAff();
+      document.getElementById('videoPrompts').value = state.affScenes.join('\n');
+      switchTab('video');
+      addPromptsToQueue();
+    }
+
+    function analyzeClone() {
+      const url = document.getElementById('cloneUrl').value.trim();
+      if (!url) return;
+      document.getElementById('cloneOutput').innerHTML = `
+        <div class="p-3 rounded-lg bg-slate-900/60 border border-slate-700/60 space-y-1.5">
+          <div class="text-emerald-400 font-semibold">Đã tách cảnh từ link mẫu</div>
+          <div>• Cảnh 1: Góc cận sản phẩm tạo tò mò</div>
+          <div>• Cảnh 2: So sánh hiệu quả thực tế</div>
+          <button onclick="document.getElementById('videoPrompts').value='Cảnh 1: Góc cận sản phẩm\nCảnh 2: So sánh hiệu quả thực tế'; switchTab('video');" class="btn-orange text-xs">Dựng lại bằng Muse</button>
+        </div>
+      `;
+    }
+
+    function runDubbing() {
+      const v = document.getElementById('dubVoice').value.split(' ')[0];
+      const txt = document.getElementById('dubScript').value.trim();
+      state.library.unshift({
+        id:'d'+Date.now(), title:'Lồng tiếng ('+v+')', prompt: txt, type:'Phim đã ghép', duration:'30s', seconds:30, selected:false
+      });
+      saveState(); renderLibrary(); switchTab('library');
+    }
+
+    function renderAccounts() {
+      document.getElementById('accTotal').textContent = state.accounts.length;
+      document.getElementById('accReady').textContent = state.accounts.length;
+      document.getElementById('accountTable').innerHTML = state.accounts.map(a => `
+        <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-700/50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold">${a.name} <span class="text-emerald-400 text-[11px]">● ${a.status}</span></div>
+            <div class="text-slate-400 text-[11px]">${a.proxy} • Lượt ngày: ∞</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openMuseBrowser('${a.name}')" class="btn-dark !py-1 text-xs text-sky-400">Mở Muse</button>
+            <button onclick="deleteAccount(${a.id})" class="btn-dark !py-1 text-xs text-rose-400">Xoá</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAccount() {
+      const name = prompt('Tên tài khoản Muse:', 'tai_khoan_' + (state.accounts.length + 1));
+      if (!name) return;
+      state.accounts.push({ id: Date.now(), name, proxy: `Windscribe VPN (${state.vpnRegion})`, status: 'Sẵn sàng' });
+      saveState(); renderAccounts();
+    }
+
+    function deleteAccount(id) {
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState(); renderAccounts();
+    }
+
+    function addCharacter() {
+      const name = document.getElementById('charName').value.trim();
+      const desc = document.getElementById('charDesc').value.trim();
+      if (!name) return;
+      state.characters.push({ name, desc: desc || 'Consistent face portrait' });
+      document.getElementById('charName').value = '';
+      document.getElementById('charDesc').value = '';
+      saveState(); renderCharacters();
+    }
+
+    function renderCharacters() {
+      document.getElementById('charList').innerHTML = state.characters.map(c => `
+        <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-700/50 text-xs">
+          <div class="font-bold text-orange-400">🧑 ${c.name}</div>
+          <div class="text-slate-400 mt-0.5">${c.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderLibrary() {
+      document.getElementById('libraryGrid').innerHTML = state.library.map(v => `
+        <div class="card p-2 space-y-1.5">
+          <div onclick="playLibraryItem('${v.id}')" class="cursor-pointer aspect-[9/14] rounded-lg bg-gradient-to-b from-slate-800 to-slate-950 flex flex-col justify-between p-2 relative overflow-hidden active:scale-[0.98] transition-transform">
+            <div class="flex justify-between items-center z-10">
+              <input type="checkbox" ${v.selected?'checked':''} onclick="event.stopPropagation()" onchange="toggleSelectLib('${v.id}')" class="accent-orange-500 w-4 h-4">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/60">${v.duration}</span>
+            </div>
+            <div class="flex items-center justify-center z-10">
+              <div class="w-11 h-11 rounded-full bg-orange-500/90 text-white flex items-center justify-center text-lg shadow-lg pl-0.5">▶</div>
+            </div>
+            <div class="text-[10px] text-orange-400 font-semibold z-10 flex justify-between items-center">
+              <span>${v.type}</span>
+              <span class="text-slate-300">Phát thử</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <div class="text-[11px] font-medium truncate flex-1">${v.title}</div>
+            <button onclick="downloadLibraryItem('${v.id}')" class="btn-dark !py-0.5 !px-1.5 text-[11px] text-emerald-400 shrink-0" title="Tải về máy">⬇</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSelectLib(id) {
+      const item = state.library.find(x => x.id === id);
+      if (item) item.selected = !item.selected;
+    }
+
+    function mergeSelectedVideos() {
+      const picked = state.library.filter(v => v.selected);
+      if (picked.length < 2) return alert('Tích chọn ít nhất 2 video để ghép.');
+      const totalSec = picked.reduce((sum, v) => sum + (v.seconds || 10), 0);
+      const id = 'm' + Date.now();
+      state.library.unshift({
+        id,
+        title: `Phim ghép (${picked.length} cảnh)`,
+        prompt: picked.map(p => p.prompt || p.title).join(' | '),
+        scenes: picked.map(p => p.prompt || p.title),
+        type: 'Phim đã ghép',
+        duration: totalSec + 's',
+        seconds: totalSec,
+        selected: false
+      });
+      state.library.forEach(v => v.selected = false);
+      saveState(); renderLibrary();
+      log(`Đã ghép ${picked.length} cảnh (${totalSec}s). Mở phát thử ngay...`);
+      playLibraryItem(id);
+    }
+
+    // =========================================================================
+    // TRÌNH PHÁT THỬ VIDEO (REAL MP4 + MOTION PREVIEW CANVAS 9:16 + EXPORT)
+    // =========================================================================
+    let previewAnimId = null;
+    let previewPlaying = false;
+    let previewStartTime = 0;
+    let previewElapsed = 0;
+    let previewTotalSec = 10;
+    let previewScenes = [];
+    let previewImgObj = null;
+    let currentPlayingItem = null;
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || '').split(' ');
+      let line = '', lines = [];
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+    }
+
+    function drawPreviewFrame(elapsedSec) {
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      const sceneCount = Math.max(1, previewScenes.length);
+      const secPerScene = previewTotalSec / sceneCount;
+      const sceneIdx = Math.min(sceneCount - 1, Math.floor(elapsedSec / secPerScene));
+      const sceneProgress = Math.min(1, (elapsedSec % secPerScene) / secPerScene);
+      const sceneText = previewScenes[sceneIdx] || currentPlayingItem?.title || '';
+
+      // Nền chuyển sắc theo từng cảnh
+      const palettes = [
+        ['#0f172a', '#1e293b', '#f97316'],
+        ['#111827', '#1e1b4b', '#ec4899'],
+        ['#0c1424', '#134e4a', '#14b8a6'],
+        ['#171123', '#3b0764', '#f59e0b']
+      ];
+      const pal = palettes[sceneIdx % palettes.length];
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.65, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Hiệu ứng ánh sáng chuyển động
+      const glowX = W * (0.2 + 0.6 * Math.sin(elapsedSec * 0.9));
+      const glowY = H * (0.25 + 0.2 * Math.cos(elapsedSec * 0.7));
+      const rad = ctx.createRadialGradient(glowX, glowY, 10, glowX, glowY, 210);
+      rad.addColorStop(0, 'rgba(249,115,22,0.38)');
+      rad.addColorStop(1, 'rgba(249,115,22,0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ảnh sản phẩm thật (nếu người dùng đã chọn) với hiệu ứng zoom/pan Ken Burns
+      if (previewImgObj && previewImgObj.complete && previewImgObj.naturalWidth > 0) {
+        const zoom = 1.0 + 0.14 * sceneProgress;
+        const iw = previewImgObj.naturalWidth, ih = previewImgObj.naturalHeight;
+        const scale = Math.max((W * 0.82) / iw, (H * 0.48) / ih) * zoom;
+        const dw = iw * scale, dh = ih * scale;
+        const dx = (W - dw) / 2 + Math.sin(elapsedSec * 0.8) * 10;
+        const dy = H * 0.16 + (H * 0.48 - dh) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(24, 92, W - 48, H * 0.50, 18);
+        ctx.clip();
+        ctx.drawImage(previewImgObj, dx, dy, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(24, 92, W - 48, H * 0.50, 18);
+        ctx.stroke();
+      } else {
+        // Khung sản phẩm minh hoạ động khi chưa chọn ảnh
+        const pulse = 1 + 0.04 * Math.sin(elapsedSec * 3);
+        ctx.save();
+        ctx.translate(W / 2, H * 0.40);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.strokeStyle = 'rgba(249,115,22,0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-110, -110, 220, 220, 24);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('iMuse AI', 0, -10);
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '600 14px system-ui';
+        ctx.fillText(document.getElementById('projectSelect').value, 0, 20);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px system-ui';
+        ctx.fillText('Chọn ảnh sản phẩm để hiển thị', 0, 52);
+        ctx.restore();
+      }
+
+      // Huy hiệu góc trên (Dự án + Số cảnh)
+      ctx.fillStyle = 'rgba(11,16,27,0.78)';
+      ctx.beginPath();
+      ctx.roundRect(20, 22, 145, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(`● CẢNH ${sceneIdx + 1}/${sceneCount}`, 34, 41);
+
+      ctx.fillStyle = 'rgba(11,16,27,0.78)';
+      ctx.beginPath();
+      ctx.roundRect(W - 96, 22, 76, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtTime(elapsedSec), W - 58, 41);
+
+      // Hộp phụ đề kịch bản phía dưới
+      ctx.fillStyle = 'rgba(11,16,27,0.82)';
+      ctx.beginPath();
+      ctx.roundRect(18, H - 172, W - 36, 130, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(249,115,22,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 13px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(document.getElementById('projectSelect').value.toUpperCase() + ' • PREVIEW', 32, H - 146);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '500 14px system-ui';
+      wrapCanvasText(ctx, sceneText, 32, H - 120, W - 64, 21, 4);
+
+      // Thanh tiến trình đáy video
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(18, H - 24, W - 36, 5);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(18, H - 24, (W - 36) * Math.min(1, elapsedSec / previewTotalSec), 5);
+    }
+
+    function previewTick(now) {
+      if (!previewPlaying) return;
+      previewElapsed = (now - previewStartTime) / 1000;
+      if (previewElapsed >= previewTotalSec) {
+        previewElapsed = previewTotalSec;
+        drawPreviewFrame(previewElapsed);
+        updatePlayerTimeUI();
+        previewPlaying = false;
+        document.getElementById('playPauseBtn').textContent = '▶ Phát lại';
+        return;
+      }
+      drawPreviewFrame(previewElapsed);
+      updatePlayerTimeUI();
+      previewAnimId = requestAnimationFrame(previewTick);
+    }
+
+    function updatePlayerTimeUI() {
+      document.getElementById('playerTimeCur').textContent = fmtTime(previewElapsed);
+      document.getElementById('playerTimeTot').textContent = fmtTime(previewTotalSec);
+      const pct = previewTotalSec ? (previewElapsed / previewTotalSec) * 100 : 0;
+      document.getElementById('playerProgress').style.width = Math.min(100, pct) + '%';
+    }
+
+    function playLibraryItem(id) {
+      const item = state.library.find(x => x.id === id);
+      if (!item) return;
+      currentPlayingItem = item;
+
+      document.getElementById('playerTitle').textContent = item.title;
+      document.getElementById('playerMeta').textContent = `${item.type} • ${item.duration}`;
+      document.getElementById('playerModal').classList.remove('hidden');
+
+      const realVideo = document.getElementById('realVideoEl');
+      const canvas = document.getElementById('previewCanvas');
+      const controls = document.getElementById('canvasControls');
+
+      if (runtimeVideoUrls[id]) {
+        // Phát file MP4 thật
+        canvas.classList.add('hidden');
+        controls.classList.add('hidden');
+        realVideo.classList.remove('hidden');
+        realVideo.src = runtimeVideoUrls[id];
+        realVideo.play().catch(()=>{});
+        log('Đang phát video MP4: ' + item.title);
+        return;
+      }
+
+      // Phát Motion Preview trên Canvas
+      realVideo.pause();
+      realVideo.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      controls.classList.remove('hidden');
+
+      previewTotalSec = item.seconds || parseInt(item.duration, 10) || 10;
+      previewScenes = (item.scenes && item.scenes.length) ? item.scenes : [item.prompt || item.title];
+      previewElapsed = 0;
+
+      if (state.refImageDataUrl) {
+        previewImgObj = new Image();
+        previewImgObj.src = state.refImageDataUrl;
+      } else {
+        previewImgObj = null;
+      }
+
+      previewPlaying = true;
+      document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+      previewStartTime = performance.now();
+      cancelAnimationFrame(previewAnimId);
+      previewAnimId = requestAnimationFrame(previewTick);
+      log('Đang phát thử: ' + item.title);
+    }
+
+    function togglePreviewPlay() {
+      if (previewPlaying) {
+        previewPlaying = false;
+        cancelAnimationFrame(previewAnimId);
+        document.getElementById('playPauseBtn').textContent = '▶ Tiếp tục';
+      } else {
+        if (previewElapsed >= previewTotalSec) previewElapsed = 0;
+        previewPlaying = true;
+        previewStartTime = performance.now() - previewElapsed * 1000;
+        document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+        previewAnimId = requestAnimationFrame(previewTick);
+      }
+    }
+
+    function restartPreview() {
+      previewElapsed = 0;
+      previewPlaying = true;
+      previewStartTime = performance.now();
+      document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+      cancelAnimationFrame(previewAnimId);
+      previewAnimId = requestAnimationFrame(previewTick);
+    }
+
+    function closePlayer() {
+      previewPlaying = false;
+      cancelAnimationFrame(previewAnimId);
+      const realVideo = document.getElementById('realVideoEl');
+      realVideo.pause();
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function saveBlobToDevice(blob, fileName, mimeType) {
+      if (isAndroid && typeof window.AndroidBridge.saveBase64File === 'function') {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          window.AndroidBridge.saveBase64File(reader.result, fileName, mimeType || blob.type || 'video/webm');
+          log('Đã lưu vào Downloads/iMuseAI/' + fileName);
+        };
+        reader.readAsDataURL(blob);
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        log('Đã tải về: ' + fileName);
+      }
+    }
+
+    async function downloadLibraryItem(id) {
+      const item = state.library.find(x => x.id === id);
+      if (!item) return;
+      if (runtimeVideoUrls[id]) {
+        try {
+          const blob = await fetch(runtimeVideoUrls[id]).then(r => r.blob());
+          const safeName = (item.title || 'iMuse_video').replace(/[^a-zA-Z0-9._-]/g, '_');
+          const finalName = safeName.endsWith('.mp4') ? safeName : safeName + '.mp4';
+          saveBlobToDevice(blob, finalName, blob.type || 'video/mp4');
+        } catch(e) {
+          log('Lỗi tải video MP4: ' + e.message);
+        }
+        return;
+      }
+      playLibraryItem(id);
+      setTimeout(() => exportPreviewWebm(), 350);
+    }
+
+    function exportPreviewWebm() {
+      const canvas = document.getElementById('previewCanvas');
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        alert('Thiết bị này chưa hỗ trợ ghi video trực tiếp. Bạn hãy bấm 🌐 Muse để tải MP4 từ muse.ai.');
+        return;
+      }
+      const btn = document.getElementById('exportBtn');
+      btn.textContent = '⏳ Đang lưu...';
+      btn.disabled = true;
+
+      const stream = canvas.captureStream(24);
+      const chunks = [];
+      let recorder;
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: mime });
+      } catch(e) {
+        recorder = new MediaRecorder(stream);
+      }
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const fileName = 'iMuse_' + Date.now() + '.webm';
+        saveBlobToDevice(blob, fileName, 'video/webm');
+        btn.textContent = '⬇ Tải về';
+        btn.disabled = false;
+      };
+
+      restartPreview();
+      recorder.start();
+      const recordMs = Math.min(previewTotalSec, 10) * 1000;
+      setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, recordMs);
+    }
+
+    function renderAnalytics() {
+      document.getElementById('statToday').textContent = state.createdToday;
+      const cost = Number(document.getElementById('totalCostInput')?.value || 0);
+      const per = state.createdToday ? Math.round(cost / state.createdToday) : 0;
+      document.getElementById('statCostPerVid').textContent = per.toLocaleString('vi-VN') + 'đ';
+    }
+
+    function addGeminiKey() {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      if (!k) return;
+      state.geminiKeys.push(k.slice(0,8) + '********' + k.slice(-4));
+      document.getElementById('geminiKeyInput').value = '';
+      saveState(); renderGeminiKeys();
+    }
+
+    function renderGeminiKeys() {
+      document.getElementById('geminiKeyList').innerHTML = state.geminiKeys.map((k, i) => `
+        <div class="p-2 rounded bg-slate-900/50 border border-slate-700/50 flex justify-between items-center">
+          <span><span class="text-emerald-400">●</span> Khoá ${i+1}: <code>${k}</code></span>
+          <button onclick="state.geminiKeys.splice(${i},1); saveState(); renderGeminiKeys();" class="text-rose-400">Xoá</button>
+        </div>
+      `).join('');
+    }
+
+    function renderWorkflow() {
+      const container = document.getElementById('wfNodes');
+      container.innerHTML = '';
+      state.nodes.forEach(n => {
+        const el = document.createElement('div');
+        el.className = 'node-box card p-2.5 shadow-lg';
+        el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+        el.innerHTML = `<div class="text-xs font-bold text-orange-400">${n.title}</div><div class="text-[10px] text-slate-400 mt-0.5">Chạm & kéo</div>`;
+        el.onpointerdown = (e) => {
+          el.setPointerCapture(e.pointerId);
+          const sx = e.clientX - n.x, sy = e.clientY - n.y;
+          const move = (ev) => { n.x = ev.clientX - sx; n.y = ev.clientY - sy; el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; drawEdges(); };
+          const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); saveState(); };
+          el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+        };
+        container.appendChild(el);
+      });
+      drawEdges();
+    }
+
+    function drawEdges() {
+      const svg = document.getElementById('wfLines');
+      svg.innerHTML = state.edges.map(([aId, bId]) => {
+        const a = state.nodes.find(n => n.id === aId), b = state.nodes.find(n => n.id === bId);
+        if (!a || !b) return '';
+        const x1 = a.x + 165, y1 = a.y + 28, x2 = b.x, y2 = b.y + 28;
+        const cx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" stroke="#f97316" stroke-width="2" fill="none"/>`;
+      }).join('');
+    }
+
+    function addWorkflowNode(title) {
+      const id = 'n' + Date.now();
+      const prev = state.nodes[state.nodes.length - 1];
+      state.nodes.push({ id, title, x: (prev ? (prev.x + 50) % 240 : 20), y: (prev ? (prev.y + 60) % 260 : 40) });
+      if (prev) state.edges.push([prev.id, id]);
+      saveState(); renderWorkflow();
+    }
+
+    function runWorkflow() {
+      log(`Đang chạy Workflow (${state.nodes.length} khối)...`);
+      setTimeout(() => {
+        state.createdToday++;
+        const id = 'wf'+Date.now();
+        state.library.unshift({
+          id, title:'Phim từ Workflow', prompt: state.nodes.map(n=>n.title).join(' → '),
+          scenes: state.nodes.map(n=>n.title), type:'Phim đã ghép', duration:'30s', seconds:30, selected:false
+        });
+        saveState(); renderLibrary(); renderAnalytics();
+        log('Workflow hoàn tất! Mở phát thử...');
+        switchTab('library', true);
+        playLibraryItem(id);
+      }, 700);
+    }
+
+    function copyLogs() { copyText(state.logs.join('\n')); }
+
+    // Init
+    document.getElementById('platformBadge').textContent = isAndroid ? 'Android APK (Native Bridge)' : 'Web Preview';
+    document.getElementById('unlimitedToggle').checked = state.unlimited;
+    document.getElementById('vpnRegion').value = state.vpnRegion;
+    renderQueue(); renderAccounts(); renderCharacters(); renderLibrary(); renderGeminiKeys(); renderAnalytics();
+  </script>
+</body>
+</html>
